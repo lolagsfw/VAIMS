@@ -1,0 +1,49 @@
+# Secrets
+.env
+.env.*
+.aws/
+
+# Database and historical memory
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.bak
+*.sqbpro
+
+# Camera images
+snapshots/
+*.jpg
+*.jpeg
+*.png
+*.mp4
+
+# AI models
+models/
+*.pt
+*.onnx
+*.safetensors
+*.bin
+
+# Datasets
+yolo_dataset_coco/
+bag/
+bottle/
+human/
+keychain/
+laptop/
+notebook/
+pen/
+phone/
+wallet/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Development settings
+.vscode/
+.codex/
+.agents/
