@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VAIMS — Visual AI Memory System</title>
+<style>
+:root{color-scheme:dark;--tx:#fff;--mu:#9b9b9b;--line:#262626;--soft:#171717;--ok:#7ddc9a;--warn:#e8c468;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#000;color:var(--tx);font:15px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}a{color:inherit}
+header{display:flex;align-items:center;gap:32px;padding:22px 32px;position:sticky;top:env(safe-area-inset-top,0px);background:#000d;backdrop-filter:blur(10px);z-index:5;border-bottom:1px solid transparent}
+.logo{font-weight:700;letter-spacing:.38em;font-size:15px;cursor:pointer}
+nav{display:flex;gap:26px;flex:1;overflow-x:auto;scrollbar-width:none}
+nav a{font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--mu);padding:4px 0;border-bottom:1px solid transparent;white-space:nowrap}
+nav a:hover{color:#fff}nav a.on{color:#fff;border-color:#fff}
+.st{font-size:12px;color:var(--mu);cursor:pointer;white-space:nowrap}.st i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--warn)}.st.ok i{background:var(--ok)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 32px 80px}
+.lead{max-width:520px;color:#c9c9c9;font-size:17px;margin:0}
+.btn{background:none;border:1px solid #fff;padding:14px 30px;text-transform:uppercase;letter-spacing:.18em;font-size:12px;cursor:pointer;transition:.2s}
+.btn:hover{background:#fff;color:#000}
+h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--mu);margin:56px 0 8px}
+h3{font-weight:300;font-size:clamp(28px,4vw,44px);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
+.r{display:grid;grid-template-columns:52px 1.1fr 1.4fr auto;gap:18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.r:hover{background:#0b0b0b}.r b{font-weight:500;font-size:16px}.mu{color:var(--mu)}.sm{font-size:13px}
+.th{width:52px;height:40px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.th img{width:100%;height:100%;object-fit:cover;display:block}
+.bar{display:flex;gap:12px;margin:18px 0;flex-wrap:wrap}
+input,select{background:#0d0d0d;border:1px solid var(--line);padding:11px 14px;outline:none;min-width:0}input:focus,select:focus{border-color:#777}
+.note{border:1px solid #4a3f1c;color:var(--warn);padding:10px 14px;font-size:13px;margin:12px 0}
+.empty{color:var(--mu);padding:28px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.ln{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:13px}.ln span{width:110px;color:var(--mu);flex:none}.ln div{height:2px;background:#fff}
+/* chat */
+.chat{max-width:720px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;height:calc(100vh - 74px - env(safe-area-inset-top,0px));min-height:460px}
+#msgs{flex:1;overflow-y:auto;padding:24px 0;display:flex;flex-direction:column;gap:26px}
+.u{align-self:flex-end;background:#232323;padding:10px 18px;border-radius:20px;max-width:80%}
+.a{max-width:92%}.a .who{font-size:11px;letter-spacing:.2em;color:var(--mu);margin-bottom:4px}
+.ev{display:flex;gap:14px;align-items:center;border:1px solid var(--line);padding:10px;margin-top:12px}.ev .sm{flex:1}
+.lk{background:none;border:0;border-bottom:1px solid #777;cursor:pointer;font-size:12px;padding:0;margin-top:4px}
+.greet{margin:auto;text-align:center}.greet h3{font-size:clamp(26px,5vw,38px);text-transform:none;font-weight:400;letter-spacing:0}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.chip{border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:13px;color:#c9c9c9;cursor:pointer;background:none}.chip:hover{background:var(--soft)}
+.box{display:flex;gap:8px;background:#1b1b1b;border-radius:28px;padding:8px 8px 8px 20px;margin:10px 0 6px}
+.box input{flex:1;background:none;border:0;padding:8px 0}.box button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:#000;cursor:pointer;font-size:16px}
+.fine{text-align:center;color:var(--mu);font-size:11px;margin-bottom:10px}
+.dots span{animation:b 1.2s infinite;display:inline-block}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}@keyframes b{50%{opacity:.2}}
+#md{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:20;padding:20px}#md.on{display:grid}
+#mb{background:#000;border:1px solid #444;padding:28px;width:min(580px,100%);max-height:86vh;overflow:auto}
+.big{aspect-ratio:16/9;background:var(--soft);border:1px solid var(--line);margin:16px 0;display:grid;place-items:center;color:var(--mu);font-size:13px;overflow:hidden}.big img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){header{padding:16px 18px;gap:16px;flex-wrap:wrap}.wrap{padding:0 18px 60px}.r{grid-template-columns:52px 1fr auto}.r>:nth-child(3){display:none}.cols{grid-template-columns:1fr;gap:0}.st{order:2}}
+</style></head><body>
+<header><div class="logo" onclick="location.hash='objects'">VAIMS</div><nav id="nav"></nav><div class="st" id="st" onclick="boot()"></div></header>
+<div id="v"></div><div id="md"><div id="mb"></div></div>
+<script>
+const API_URL = location.protocol === "file:" ? "http://127.0.0.1:8000" : location.origin;
+
+let objects=[], obs=[], live=false, chat=[], F={q:"",o:"",l:""};
+const $=s=>document.querySelector(s);
+const D=s=>new Date(String(s).replace(" ","T"));
+const T=s=>D(s).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+const DT=s=>(D(s).toDateString()===new Date().toDateString()?"Today":D(s).toLocaleDateString([], {month:"short",day:"numeric"}))+", "+T(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=c=>c==null?"":(c>1?Math.round(c):Math.round(c*100))+"%";
+const snap=p=>!p?"":/^https?:/.test(p)?p:API_URL+"/"+String(p).replace(/^\/+/,"");
+const th=p=>`<div class="th">${p?`<img src="${esc(snap(p))}" alt="" onerror="this.remove()">`:""}</div>`;
+const cnt=n=>obs.filter(o=>o.item_name===n).length;
+const latest=n=>obs.find(o=>o.item_name===n);   // obs are newest-first
+
+async function get(p){const r=await fetch(API_URL+p);if(!r.ok)throw new Error(r.status);return r.json()}
+function demo(){ // layout-testing data only, same shape as the real API
+  const t=h=>{const d=new Date();const [a,b]=h.split(":");d.setHours(+a,+b,0,0);return d.toISOString()};
+  const rows=[["Phone","10:00","Sofa",.91],["Phone","10:15","Keyboard",.88],["Phone","10:42","Desk",.94],["Keys","09:05","Shelf",.87],["Keys","10:35","Sofa",.90],["Wallet","09:20","Near laptop",.85],["Wallet","10:20","Near laptop",.89],["Notebook","08:50","Desk",.93],["Notebook","10:30","Bag",.81],["Bottle","09:00","Desk",.90],["Backpack","08:45","Chair",.95]];
+  obs=rows.map((r,i)=>({observation_id:i+1,item_name:r[0],timestamp:t(r[1]),location:r[2],confidence:r[3],snapshot_path:null})).sort((a,b)=>b.timestamp.localeCompare(a.timestamp));
+  objects=[...new Set(rows.map(r=>r[0]))].map((n,i)=>{const h=obs.filter(o=>o.item_name===n);return{object_id:i+1,item_name:n,location:h[0].location,first_seen:h[h.length-1].timestamp,last_seen:h[0].timestamp,status:"unknown"}}).sort((a,b)=>b.last_seen.localeCompare(a.last_seen));
+}
+async function boot(){
+  try{const [a,b]=await Promise.all([get("/objects"),get("/observations?limit=500")]);objects=a.objects||[];obs=b.observations||[];live=true}
+  catch(e){demo();live=false}
+  $("#st").className="st"+(live?" ok":"");$("#st").innerHTML=`<i></i>${live?"Connected":"Demo data · backend not reachable"}`;route();
+}
+function demoChat(q){
+  const l=q.toLowerCase(),o=objects.find(x=>l.includes(x.item_name.toLowerCase())||(x.item_name==="Keys"&&l.includes("key")));
+  if(!o)return{t:"I’m not sure which object you mean. Right now I remember: "+objects.map(x=>x.item_name).join(", ")+".",ev:[]};
+  const h=obs.filter(x=>x.item_name===o.item_name);if(!h.length)return{t:`I don’t have any recorded observations of your ${o.item_name.toLowerCase()}.`,ev:[]};
+  if(/histor|movement|moved/.test(l))return{t:`I’ve seen your ${o.item_name.toLowerCase()} ${h.length} time${h.length>1?"s":""}, most recently first: `+h.map(x=>`${x.location} at ${T(x.timestamp)}`).join(", then ")+".",ev:[h[0]]};
+  if(/how many|times|count/.test(l))return{t:`I’ve recorded ${h.length} observation${h.length>1?"s":""} of your ${o.item_name.toLowerCase()}.`,ev:[h[0]]};
+  return{t:`I last saw your ${o.item_name.toLowerCase()} at ${h[0].location.toLowerCase()}, around ${T(h[0].timestamp)}. That’s where my camera saw it last — I can’t promise it’s still there.`,ev:[h[0]]};
+}
+async function ask(t){
+  const i=$("#q"),q=(t||(i&&i.value)||"").trim();if(!q)return;if(i)i.value="";
+  chat.push({r:"u",t:q},{r:"a",l:1});paint();let a;
+  try{
+    if(live){const r=await fetch(API_URL+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q})});if(!r.ok)throw 0;const d=await r.json();a={t:d.answer||d.response||d.reply||"",ev:d.evidence||d.observations||[]}}
+    else{await new Promise(s=>setTimeout(s,700));a=demoChat(q)}
+  }catch(e){a={t:"I couldn’t reach the backend just now. Is it running at "+API_URL+"?",ev:[]}}
+  chat.pop();chat.push({r:"a",...a});paint();
+}
+function paint(){const m=$("#msgs");if(!m)return;
+  m.innerHTML=chat.length?chat.map(c=>c.r==="u"?`<div class="u">${esc(c.t)}</div>`:`<div class="a"><div class="who">VAIMS</div>${c.l?`<span class="dots mu"><span>●</span><span>●</span><span>●</span></span>`:esc(c.t)}${(c.ev||[]).map(e=>`<div class="ev">${th(e.crop_path||e.snapshot_path)}<div class="sm"><b>${esc(e.item_name)}</b> · ${esc(e.location)}<br><span class="mu">${e.timestamp?DT(e.timestamp):""} ${e.similarity!=null?"· Possible match":pct(e.confidence)?"· "+pct(e.confidence)+" detection":""}</span>${e.observation_id?`<br><button class="lk" onclick="openObs(${e.observation_id})">View observation</button>`:""}</div></div>`).join("")}</div>`).join("")
+  :`<div class="greet"><h3>What are you looking for?</h3><div class="mu">I only know what my camera has seen — so I’ll tell you where things were last seen.</div><div class="chips">${["Where did I last see my phone?","Find my keys","Show my phone’s movement history","What did you see on my desk today?"].map(s=>`<button class="chip" onclick="ask(this.textContent)">${s}</button>`).join("")}</div></div>`;
+  m.scrollTop=m.scrollHeight}
+const rowO=o=>{const l=latest(o.item_name);return`<div class="r" onclick="openObj('${esc(o.item_name)}')">${th(l&&l.snapshot_path)}<b>${esc(o.item_name)}</b><span class="mu">Last seen: ${esc(o.location)}</span><span class="mu sm">${DT(o.last_seen)}</span></div>`};
+const rowB=o=>`<div class="r" onclick="openObs(${o.observation_id})">${th(o.snapshot_path)}<b>${esc(o.item_name)}</b><span class="mu">${esc(o.location)} · ${pct(o.confidence)}</span><span class="mu sm">${DT(o.timestamp)}</span></div>`;
+const banner=()=>live?"":`<div class="note">Showing demo data for layout testing — I can’t reach the backend at ${API_URL}. Nothing here is a real observation.</div>`;
+function openObs(id){const o=chat.flatMap(c=>c.ev||[]).find(x=>x.observation_id==id)||obs.find(x=>x.observation_id==id);if(!o)return;
+  $("#mb").innerHTML=`<div class="mu sm">OBSERVATION #${o.observation_id}</div><h3>${esc(o.item_name)}</h3><div class="big">${o.snapshot_path?`<img src="${esc(snap(o.snapshot_path))}" alt="" onerror="this.parentNode.textContent='Snapshot unavailable'">`:"No snapshot saved"}</div><p>Seen at <b>${esc(o.location)}</b><br>${new Date(String(o.timestamp).replace(" ","T")).toLocaleString()}<br>Confidence ${pct(o.confidence)}</p><button class="btn" onclick="closeM()">Close</button>`;$("#md").classList.add("on")}
+function openObj(n){const o=objects.find(x=>x.item_name===n),h=obs.filter(x=>x.item_name===n);
+  $("#mb").innerHTML=`<div class="mu sm">OBJECT #${o.object_id}</div><h3>${esc(n)}</h3><p class="mu">Last seen at ${esc(o.location)}, ${DT(o.last_seen)}.<br>First seen ${DT(o.first_seen)} · ${h.length} observations · status: ${esc(o.status)}</p>${h.slice(0,30).map(rowB).join("")}<br><button class="btn" onclick="closeM()">Close</button>`;$("#md").classList.add("on")}
+function closeM(){$("#md").classList.remove("on")}$("#md").onclick=e=>{if(e.target.id==="md")closeM()};
+
+const V={
+ask(){return`<div class="chat"><div id="msgs"></div><div class="box"><input id="q" placeholder="Ask about your things…" onkeydown="if(event.key==='Enter')ask()"><button onclick="ask()" aria-label="Send">↑</button></div><div class="fine">VAIMS reports what it last observed, not where things are right now. ${chat.length?'<a href="#ask" onclick="chat=[];paint();return false" style="margin-left:8px">New chat</a>':""}</div></div>`},
+objects(){return`<div class="wrap"><h2>Everything I remember</h2><h3>Objects</h3>${banner()}<div class="bar"><input id="s" placeholder="Search objects or places" value="${esc(F.q)}" oninput="F.q=this.value;pm()" style="flex:1"></div><div id="ol"></div></div>`},
+timeline(){const ls=[...new Set(obs.map(o=>o.location))];return`<div class="wrap"><h2>Newest first</h2><h3>Timeline</h3>${banner()}<div class="bar"><select onchange="F.o=this.value;pt()"><option value="">All objects</option>${objects.map(o=>`<option ${F.o===o.item_name?"selected":""}>${esc(o.item_name)}</option>`).join("")}</select><select onchange="F.l=this.value;pt()"><option value="">All places</option>${ls.map(l=>`<option ${F.l===l?"selected":""}>${esc(l)}</option>`).join("")}</select></div><div id="tl"></div></div>`},
+insights(){if(!obs.length)return`<div class="wrap"><h2>What I’ve noticed</h2><h3>Insights</h3><div class="empty">There’s no data yet, so there’s nothing to chart. Insights appear once the camera records observations.</div></div>`;
+  const grp=f=>Object.entries(obs.reduce((a,o)=>(a[f(o)]=(a[f(o)]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
+  const bars=e=>{const m=e[0][1];return e.map(x=>`<div class="ln"><span>${esc(x[0])}</span><div style="width:${x[1]/m*55}%"></div>${x[1]}</div>`).join("")};
+  const by=grp(o=>o.item_name);return`<div class="wrap"><h2>What I’ve noticed</h2><h3>Insights</h3>${banner()}<p class="lead mu">${obs.length} observations across ${objects.length} objects. Most seen: ${esc(by[0][0])}. Least seen: ${esc(by[by.length-1][0])}.</p><div class="cols"><div><h2>By object</h2>${bars(by)}</div><div><h2>By place</h2>${bars(grp(o=>o.location))}</div></div><h2>By hour of day</h2>${bars(grp(o=>D(o.timestamp).getHours()+":00").sort((a,b)=>parseInt(a[0])-parseInt(b[0])))}</div>`},
+camera(){return`<div class="wrap"><h2>Live</h2><h3>Camera</h3><div class="big" style="margin-top:28px;min-height:300px">Camera not connected</div><p class="mu">When the Python detector is running, its video stream and detections will appear here. For now there’s nothing to show, and I won’t pretend otherwise.</p><button class="btn" disabled style="opacity:.4;cursor:not-allowed">Start camera</button></div>`}
+};
+const PG=[["objects","Objects"],["ask","Ask"],["timeline","Timeline"],["insights","Insights"],["camera","Camera"]];
+function pm(){const q=F.q.toLowerCase(),l=objects.filter(o=>(o.item_name+o.location).toLowerCase().includes(q));$("#ol").innerHTML=l.length?l.map(o=>rowO(o).replace("</span></div>",`</span> <span class="mu sm" style="margin-left:12px">${cnt(o.item_name)}×</span></div>`)).join(""):'<div class="empty">Nothing matches that search.</div>'}
+function pt(){const l=obs.filter(o=>(!F.o||o.item_name===F.o)&&(!F.l||o.location===F.l)).slice(0,100);$("#tl").innerHTML=l.length?l.map(rowB).join(""):'<div class="empty">No observations match those filters.</div>'}
+function route(){const p=location.hash.slice(1)||"objects";const k=V[p]?p:"objects";$("#nav").innerHTML=PG.map(x=>`<a href="#${x[0]}" class="${x[0]===k?"on":""}">${x[1]}</a>`).join("");$("#v").innerHTML=V[k]();
+  if(k==="objects")pm();if(k==="timeline")pt();if(k==="ask")paint();scrollTo(0,0)}
+addEventListener("hashchange",route);boot();
+</script></body></html>
